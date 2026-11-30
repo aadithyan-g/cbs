@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 style="margin-bottom: 20px; color: #2c3e50;">Admin Dashboard</h2>
+
+<div class="admin-nav">
+    <a href="{% url 'admin_dashboard' %}" class="active">Dashboard</a>
+    <a href="{% url 'admin_users' %}">Users</a>
+    <a href="{% url 'admin_books' %}">Books</a>
+    <a href="{% url 'admin_requests' %}">Requests</a>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>{{ total_users }}</h3>
+        <p>Total Users</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ total_books }}</h3>
+        <p>Total Books</p>
+    </div>
+    <div class="stat-card">
+        <h3 style="color: #27ae60;">{{ available_books }}</h3>
+        <p>Available Books</p>
+    </div>
+    <div class="stat-card">
+        <h3 style="color: #e74c3c;">{{ borrowed_books }}</h3>
+        <p>Borrowed Books</p>
+    </div>
+    <div class="stat-card">
+        <h3 style="color: #f39c12;">{{ pending_requests }}</h3>
+        <p>Pending Requests</p>
+    </div>
+    <div class="stat-card">
+        <h3 style="color: #27ae60;">{{ approved_requests }}</h3>
+        <p>Approved Requests</p>
+    </div>
+    <div class="stat-card">
+        <h3 style="color: #e74c3c;">{{ rejected_requests }}</h3>
+        <p>Rejected Requests</p>
+    </div>
+</div>
+{% endblock %}

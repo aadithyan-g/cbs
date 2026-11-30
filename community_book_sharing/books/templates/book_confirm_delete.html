@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="card text-center">
+        <h2 style="margin-bottom: 15px;">Delete Book</h2>
+        <p>Are you sure you want to delete <strong>"{{ book.name }}"</strong>?</p>
+        <p style="color: #999; font-size: 14px; margin-top: 5px;">This action cannot be undone.</p>
+        <div class="mt-20" style="display: flex; gap: 10px; justify-content: center;">
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Yes, Delete</button>
+            </form>
+            <a href="{% url 'book_detail' book.pk %}" class="btn btn-primary">Cancel</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

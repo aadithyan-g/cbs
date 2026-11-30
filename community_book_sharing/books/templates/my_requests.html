@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h2>My Borrow Requests</h2>
+</div>
+
+<div class="card" style="padding: 0; overflow-x: auto;">
+    <table>
+        <thead>
+            <tr>
+                <th>Book Name</th>
+                <th>Owner</th>
+                <th>Request Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requests %}
+            <tr>
+                <td><a href="{% url 'book_detail' req.book.pk %}" class="link">{{ req.book.name }}</a></td>
+                <td>{{ req.owner.username }}</td>
+                <td>{{ req.request_date|date:"M d, Y" }}</td>
+                <td>
+                    {% if req.status == 'pending' %}
+                        <span class="badge badge-pending">Pending</span>
+                    {% elif req.status == 'approved' %}
+                        <span class="badge badge-approved">Approved</span>
+                    {% else %}
+                        <span class="badge badge-rejected">Rejected</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="text-center" style="padding: 30px; color: #999;">You haven't made any borrow requests yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

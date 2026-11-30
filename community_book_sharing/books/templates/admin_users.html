@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 style="margin-bottom: 20px; color: #2c3e50;">Admin Dashboard</h2>
+
+<div class="admin-nav">
+    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+    <a href="{% url 'admin_users' %}" class="active">Users</a>
+    <a href="{% url 'admin_books' %}">Books</a>
+    <a href="{% url 'admin_requests' %}">Requests</a>
+</div>
+
+<div class="card" style="padding: 0; overflow-x: auto;">
+    <table>
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Date Joined</th>
+                <th>Staff</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.username }}</td>
+                <td>{{ u.email|default:"-" }}</td>
+                <td>{{ u.date_joined|date:"M d, Y" }}</td>
+                <td>{% if u.is_staff %}Yes{% else %}No{% endif %}</td>
+                <td>
+                    {% if not u.is_superuser %}
+                    <form method="post" action="{% url 'admin_delete_user' u.pk %}" style="display:inline;" onsubmit="return confirm('Delete user {{ u.username }}?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                    {% else %}
+                    <span style="color: #999; font-size: 12px;">Superuser</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

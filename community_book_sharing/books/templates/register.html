@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="card">
+        <h2 class="text-center mb-10">Register</h2>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                <p class="helptext">{{ field.help_text }}</p>
+                {% endif %}
+                {{ field.errors }}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary" style="width:100%; padding:12px;">Register</button>
+        </form>
+        <p class="text-center mt-20">Already have an account? <a href="{% url 'login' %}" class="link">Login here</a></p>
+    </div>
+</div>
+{% endblock %}

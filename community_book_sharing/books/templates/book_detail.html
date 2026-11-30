@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h2>{{ book.name }}</h2>
+    <a href="{% url 'book_list' %}" class="btn btn-primary">← Back to Books</a>
+</div>
+
+<div class="card">
+    <div class="detail-row"><strong>Book Name:</strong> {{ book.name }}</div>
+    <div class="detail-row"><strong>Author:</strong> {{ book.author }}</div>
+    <div class="detail-row"><strong>Category:</strong> {{ book.category }}</div>
+    <div class="detail-row"><strong>Description:</strong> {{ book.description|default:"No description" }}</div>
+    <div class="detail-row"><strong>Owner:</strong> {{ book.owner.username }}</div>
+    <div class="detail-row"><strong>Owner Email:</strong> {{ book.owner_email }}</div>
+    <div class="detail-row">
+        <strong>Availability:</strong>
+        {% if book.availability == 'available' %}
+            <span class="badge badge-available">Available</span>
+        {% else %}
+            <span class="badge badge-borrowed">Borrowed</span>
+        {% endif %}
+    </div>
+    <div class="detail-row"><strong>Added On:</strong> {{ book.created_at|date:"M d, Y" }}</div>
+
+    <div class="mt-20" style="display: flex; gap: 10px; flex-wrap: wrap;">
+        {% if book.owner == user or user.is_staff %}
+            <a href="{% url 'book_edit' book.pk %}" class="btn btn-warning">Edit</a>
+            <a href="{% url 'book_delete' book.pk %}" class="btn btn-danger">Delete</a>
+        {% endif %}
+
+        {% if book.availability == 'available' and book.owner != user %}
+            {% if has_pending %}
+                <span class="badge badge-pending" style="padding: 8px 16px; font-size: 14px;">Request Pending</span>
+            {% else %}
+                <form method="post" action="{% url 'request_book' book.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success">Request Book</button>
+                </form>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

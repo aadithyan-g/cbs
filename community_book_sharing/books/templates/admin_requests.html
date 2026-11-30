@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 style="margin-bottom: 20px; color: #2c3e50;">Admin Dashboard</h2>
+
+<div class="admin-nav">
+    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+    <a href="{% url 'admin_users' %}">Users</a>
+    <a href="{% url 'admin_books' %}">Books</a>
+    <a href="{% url 'admin_requests' %}" class="active">Requests</a>
+</div>
+
+<div class="card" style="padding: 0; overflow-x: auto;">
+    <table>
+        <thead>
+            <tr>
+                <th>Book</th>
+                <th>Requested By</th>
+                <th>Owner</th>
+                <th>Request Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requests %}
+            <tr>
+                <td>{{ req.book.name }}</td>
+                <td>{{ req.requester.username }}</td>
+                <td>{{ req.owner.username }}</td>
+                <td>{{ req.request_date|date:"M d, Y" }}</td>
+                <td>
+                    {% if req.status == 'pending' %}
+                        <span class="badge badge-pending">Pending</span>
+                    {% elif req.status == 'approved' %}
+                        <span class="badge badge-approved">Approved</span>
+                    {% else %}
+                        <span class="badge badge-rejected">Rejected</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="actions">
+                        {% if req.status == 'pending' %}
+                            <form method="post" action="{% url 'approve_request' req.pk %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                            </form>
+                            <form method="post" action="{% url 'reject_request' req.pk %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                            </form>
+                        {% else %}
+                            <span style="color: #999; font-size: 12px;">—</span>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center" style="padding: 30px; color: #999;">No borrow requests yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h2>All Books</h2>
+    <a href="{% url 'book_add' %}" class="btn btn-success">+ Add Book</a>
+</div>
+
+<form method="get" class="search-box">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search by book name, author or category...">
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if query %}
+    <a href="{% url 'book_list' %}" class="btn btn-warning">Clear</a>
+    {% endif %}
+</form>
+
+<div class="card" style="padding: 0; overflow-x: auto;">
+    <table>
+        <thead>
+            <tr>
+                <th>Book Name</th>
+                <th>Author</th>
+                <th>Category</th>
+                <th>Owner</th>
+                <th>Availability</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in books %}
+            <tr>
+                <td>{{ book.name }}</td>
+                <td>{{ book.author }}</td>
+                <td>{{ book.category }}</td>
+                <td>{{ book.owner.username }}</td>
+                <td>
+                    {% if book.availability == 'available' %}
+                        <span class="badge badge-available">Available</span>
+                    {% else %}
+                        <span class="badge badge-borrowed">Borrowed</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="actions">
+                        <a href="{% url 'book_detail' book.pk %}" class="btn btn-primary btn-sm">View</a>
+                        {% if book.owner == user or user.is_staff %}
+                            <a href="{% url 'book_edit' book.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                            <a href="{% url 'book_delete' book.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                        {% endif %}
+                        {% if book.availability == 'available' and book.owner != user %}
+                            <form method="post" action="{% url 'request_book' book.pk %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success btn-sm">Request</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center" style="padding: 30px; color: #999;">No books found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
