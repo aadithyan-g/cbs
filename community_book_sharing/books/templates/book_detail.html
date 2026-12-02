@@ -7,6 +7,11 @@
 </div>
 
 <div class="card">
+    {% if book.cover_image %}
+    <div class="mb-10">
+        <img src="{{ book.cover_image.url }}" alt="{{ book.name }}" style="max-width: 240px; max-height: 320px; border-radius: 8px; border: 1px solid #e4e2dd; object-fit: cover;">
+    </div>
+    {% endif %}
     <div class="detail-row"><strong>Book Name:</strong> {{ book.name }}</div>
     <div class="detail-row"><strong>Author:</strong> {{ book.author }}</div>
     <div class="detail-row"><strong>Category:</strong> {{ book.category }}</div>

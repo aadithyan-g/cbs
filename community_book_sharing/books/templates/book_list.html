@@ -14,54 +14,46 @@
     {% endif %}
 </form>
 
-<div class="card" style="padding: 0; overflow-x: auto;">
-    <table>
-        <thead>
-            <tr>
-                <th>Book Name</th>
-                <th>Author</th>
-                <th>Category</th>
-                <th>Owner</th>
-                <th>Availability</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for book in books %}
-            <tr>
-                <td>{{ book.name }}</td>
-                <td>{{ book.author }}</td>
-                <td>{{ book.category }}</td>
-                <td>{{ book.owner.username }}</td>
-                <td>
-                    {% if book.availability == 'available' %}
-                        <span class="badge badge-available">Available</span>
-                    {% else %}
-                        <span class="badge badge-borrowed">Borrowed</span>
-                    {% endif %}
-                </td>
-                <td>
-                    <div class="actions">
-                        <a href="{% url 'book_detail' book.pk %}" class="btn btn-primary btn-sm">View</a>
-                        {% if book.owner == user or user.is_staff %}
-                            <a href="{% url 'book_edit' book.pk %}" class="btn btn-warning btn-sm">Edit</a>
-                            <a href="{% url 'book_delete' book.pk %}" class="btn btn-danger btn-sm">Delete</a>
-                        {% endif %}
-                        {% if book.availability == 'available' and book.owner != user %}
-                            <form method="post" action="{% url 'request_book' book.pk %}" style="display:inline;">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-success btn-sm">Request</button>
-                            </form>
-                        {% endif %}
-                    </div>
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="6" class="text-center" style="padding: 30px; color: #999;">No books found.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+<div class="book-grid">
+    {% for book in books %}
+    <div class="book-card">
+        {% if book.cover_image %}
+            <img src="{{ book.cover_image.url }}" alt="{{ book.name }}" class="book-cover">
+        {% else %}
+            <div class="book-cover-placeholder">{{ book.name|slice:":1"|upper }}</div>
+        {% endif %}
+        <div class="book-card-body">
+            <div class="book-card-title">{{ book.name }}</div>
+            <div class="book-card-meta">
+                by {{ book.author }} &middot; {{ book.category }}<br>
+                Owner: {{ book.owner.username }}
+            </div>
+            <div class="mb-10">
+                {% if book.availability == 'available' %}
+                    <span class="badge badge-available">Available</span>
+                {% else %}
+                    <span class="badge badge-borrowed">Borrowed</span>
+                {% endif %}
+            </div>
+            <div class="book-card-actions">
+                <a href="{% url 'book_detail' book.pk %}" class="btn btn-primary btn-sm">View</a>
+                {% if book.owner == user or user.is_staff %}
+                    <a href="{% url 'book_edit' book.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                    <a href="{% url 'book_delete' book.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                {% endif %}
+                {% if book.availability == 'available' and book.owner != user %}
+                    <form method="post" action="{% url 'request_book' book.pk %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success btn-sm">Request</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="card" style="grid-column: 1 / -1; text-align: center; color: #6b6b76;">
+        No books found.
+    </div>
+    {% endfor %}
 </div>
 {% endblock %}

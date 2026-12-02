@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.contrib import messages
 from django.core.mail import send_mail
 from django.db.models import Q
-from .models import Book, BorrowRequest
+from .models import Book, BorrowRequest, UserProfile
 from .forms import RegisterForm, BookForm
 
 
@@ -20,6 +20,7 @@ def register(request):
         form = RegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
+            UserProfile.objects.create(user=user, address=form.cleaned_data['address'])
             login(request, user)
             messages.success(request, 'Registration successful! Welcome!')
             return redirect('book_list')
@@ -75,7 +76,7 @@ def book_detail(request, pk):
 @login_required
 def book_add(request):
     if request.method == 'POST':
-        form = BookForm(request.POST)
+        form = BookForm(request.POST, request.FILES)
         if form.is_valid():
             book = form.save(commit=False)
             book.owner = request.user
@@ -103,7 +104,7 @@ def book_edit(request, pk):
         messages.error(request, 'You can only edit your own books.')
         return redirect('book_list')
     if request.method == 'POST':
-        form = BookForm(request.POST, instance=book)
+        form = BookForm(request.POST, request.FILES, instance=book)
         if form.is_valid():
             form.save()
             # Send update email to owner
@@ -180,7 +181,11 @@ def my_books(request):
 @login_required
 def my_requests(request):
     requests_list = BorrowRequest.objects.filter(requester=request.user).order_by('-request_date')
-    return render(request, 'my_requests.html', {'requests': requests_list})
+    incoming_requests = BorrowRequest.objects.filter(owner=request.user).order_by('-request_date')
+    return render(request, 'my_requests.html', {
+        'requests': requests_list,
+        'incoming_requests': incoming_requests,
+    })
 
 
 # ===================== Admin Dashboard =====================
@@ -232,9 +237,11 @@ def admin_requests(request):
 
 
 @login_required
-@user_passes_test(is_admin)
 def approve_request(request, pk):
     borrow_request = get_object_or_404(BorrowRequest, pk=pk)
+    if not (request.user.is_staff or borrow_request.owner == request.user):
+        messages.error(request, 'You do not have permission to approve this request.')
+        return redirect('my_requests')
     borrow_request.status = 'approved'
     borrow_request.save()
     # Mark book as borrowed
@@ -242,22 +249,26 @@ def approve_request(request, pk):
     book.availability = 'borrowed'
     book.save()
     # Send approval email to requester
+    owner_address = getattr(getattr(borrow_request.owner, 'profile', None), 'address', '')
+    address_info = f' Collection address: {owner_address}' if owner_address else ''
     send_mail(
         'Borrow Request Approved',
         f'Your request to borrow "{book.name}" has been approved! '
-        f'Please contact the owner to pick up the book.',
+        f'Please contact the owner to pick up the book.{address_info}',
         'noreply@booksharing.com',
         [borrow_request.requester.email],
         fail_silently=True,
     )
     messages.success(request, 'Request approved successfully.')
-    return redirect('admin_requests')
+    return redirect('admin_requests' if request.user.is_staff and request.META.get('HTTP_REFERER', '').endswith('/admin-panel/requests/') else 'my_requests')
 
 
 @login_required
-@user_passes_test(is_admin)
 def reject_request(request, pk):
     borrow_request = get_object_or_404(BorrowRequest, pk=pk)
+    if not (request.user.is_staff or borrow_request.owner == request.user):
+        messages.error(request, 'You do not have permission to reject this request.')
+        return redirect('my_requests')
     borrow_request.status = 'rejected'
     borrow_request.save()
     # Send rejection email to requester
@@ -269,4 +280,4 @@ def reject_request(request, pk):
         fail_silently=True,
     )
     messages.success(request, 'Request rejected.')
-    return redirect('admin_requests')
+    return redirect('admin_requests' if request.user.is_staff and request.META.get('HTTP_REFERER', '').endswith('/admin-panel/requests/') else 'my_requests')

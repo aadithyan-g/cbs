@@ -2,7 +2,63 @@
 
 {% block content %}
 <div class="page-header">
-    <h2>My Borrow Requests</h2>
+    <h2>Incoming Requests (For My Books)</h2>
+</div>
+
+<div class="card" style="padding: 0; overflow-x: auto; margin-bottom: 30px;">
+    <table>
+        <thead>
+            <tr>
+                <th>Book Name</th>
+                <th>Requester</th>
+                <th>Request Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in incoming_requests %}
+            <tr>
+                <td><a href="{% url 'book_detail' req.book.pk %}" class="link">{{ req.book.name }}</a></td>
+                <td>{{ req.requester.username }}</td>
+                <td>{{ req.request_date|date:"M d, Y" }}</td>
+                <td>
+                    {% if req.status == 'pending' %}
+                        <span class="badge badge-pending">Pending</span>
+                    {% elif req.status == 'approved' %}
+                        <span class="badge badge-approved">Approved</span>
+                    {% else %}
+                        <span class="badge badge-rejected">Rejected</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if req.status == 'pending' %}
+                        <div class="actions">
+                            <form method="post" action="{% url 'approve_request' req.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                            </form>
+                            <form method="post" action="{% url 'reject_request' req.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <span style="color: #6b6b76; font-size: 13px;">—</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center" style="padding: 30px; color: #6b6b76;">No incoming requests for your books yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="page-header">
+    <h2>My Borrow Requests (Sent)</h2>
 </div>
 
 <div class="card" style="padding: 0; overflow-x: auto;">
@@ -13,6 +69,7 @@
                 <th>Owner</th>
                 <th>Request Date</th>
                 <th>Status</th>
+                <th>Collection Address</th>
             </tr>
         </thead>
         <tbody>
@@ -30,10 +87,17 @@
                         <span class="badge badge-rejected">Rejected</span>
                     {% endif %}
                 </td>
+                <td>
+                    {% if req.status == 'approved' %}
+                        {{ req.owner.profile.address|default:"No address provided" }}
+                    {% else %}
+                        <span style="color: #6b6b76; font-size: 13px;">Available after approval</span>
+                    {% endif %}
+                </td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="4" class="text-center" style="padding: 30px; color: #999;">You haven't made any borrow requests yet.</td>
+                <td colspan="5" class="text-center" style="padding: 30px; color: #6b6b76;">You haven't made any borrow requests yet.</td>
             </tr>
             {% endfor %}
         </tbody>

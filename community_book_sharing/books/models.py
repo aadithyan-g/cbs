@@ -12,6 +12,7 @@ class Book(models.Model):
     author = models.CharField(max_length=200)
     category = models.CharField(max_length=100)
     description = models.TextField(blank=True)
+    cover_image = models.ImageField(upload_to='book_covers/', blank=True, null=True)
     owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='books')
     owner_email = models.EmailField()
     availability = models.CharField(max_length=10, choices=AVAILABILITY_CHOICES, default='available')
@@ -36,3 +37,11 @@ class BorrowRequest(models.Model):
 
     def __str__(self):
         return f"{self.requester.username} - {self.book.name}"
+
+
+class UserProfile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
+    address = models.TextField(blank=True)
+
+    def __str__(self):
+        return f"{self.user.username}'s profile"
